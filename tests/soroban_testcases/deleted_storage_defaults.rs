@@ -64,7 +64,10 @@ fn deleted_string_returns_empty_without_leaking_arg() {
     let env = &runtime.env;
 
     let res = runtime.invoke_contract(addr, "read_string_plain", vec![]);
-    assert_eq!(SString::from_val(env, &res), SString::from_str(env, "hello"));
+    assert_eq!(
+        SString::from_val(env, &res),
+        SString::from_str(env, "hello")
+    );
 
     runtime.invoke_contract(addr, "clear_string", vec![]);
 
@@ -97,14 +100,23 @@ fn deleted_bytes_and_fixed_bytes_return_zero_without_leaking_arg() {
     assert_eq!(Bytes::from_val(env, &res), Bytes::new(env));
 
     let res = runtime.invoke_contract(addr, "read_b4_plain", vec![]);
-    assert_eq!(BytesN::<4>::from_val(env, &res), BytesN::from_array(env, &[0u8; 4]));
+    assert_eq!(
+        BytesN::<4>::from_val(env, &res),
+        BytesN::from_array(env, &[0u8; 4])
+    );
 
     let dummy_b4 = BytesN::from_array(env, &[0xCA, 0xFE, 0x12, 0x34]);
     let res = runtime.invoke_contract(addr, "read_b4_with_arg", vec![dummy_b4.into_val(env)]);
-    assert_eq!(BytesN::<4>::from_val(env, &res), BytesN::from_array(env, &[0u8; 4]));
+    assert_eq!(
+        BytesN::<4>::from_val(env, &res),
+        BytesN::from_array(env, &[0u8; 4])
+    );
 
     let res = runtime.invoke_contract(addr, "read_b32_plain", vec![]);
-    assert_eq!(BytesN::<32>::from_val(env, &res), BytesN::from_array(env, &[0u8; 32]));
+    assert_eq!(
+        BytesN::<32>::from_val(env, &res),
+        BytesN::from_array(env, &[0u8; 32])
+    );
 
     let new_b = Bytes::from_slice(env, &[0x12, 0x34]);
     runtime.invoke_contract(addr, "set_bytes", vec![new_b.clone().into_val(env)]);
@@ -164,14 +176,20 @@ fn deleted_user_type_and_dynamic_array_return_defaults() {
     runtime.invoke_contract(addr, "push_arr", vec![10_u64.into_val(env)]);
     runtime.invoke_contract(addr, "push_arr", vec![20_u64.into_val(env)]);
     let res = runtime.invoke_contract(addr, "read_arr", vec![]);
-    assert_eq!(SVec::<u64>::from_val(env, &res), soroban_sdk::vec![env, 10_u64, 20]);
+    assert_eq!(
+        SVec::<u64>::from_val(env, &res),
+        soroban_sdk::vec![env, 10_u64, 20]
+    );
 
     runtime.invoke_contract(addr, "clear_udvt_and_arr", vec![]);
 
     let res = runtime.invoke_contract(addr, "read_u", vec![]);
     assert_eq!(u64::from_val(env, &res), 0);
     let res = runtime.invoke_contract(addr, "read_mb4", vec![]);
-    assert_eq!(BytesN::<4>::from_val(env, &res), BytesN::from_array(env, &[0u8; 4]));
+    assert_eq!(
+        BytesN::<4>::from_val(env, &res),
+        BytesN::from_array(env, &[0u8; 4])
+    );
     let res = runtime.invoke_contract(addr, "read_arr", vec![]);
     assert_eq!(SVec::<u64>::from_val(env, &res), SVec::new(env));
 }
