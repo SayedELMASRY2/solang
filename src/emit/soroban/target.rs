@@ -785,11 +785,7 @@ fn is_val_true<'ctx>(bin: &Binary<'ctx>, val: IntValue<'ctx>) -> IntValue<'ctx> 
         .expect("build_int_compare failed")
 }
 
-fn call_host_no_args<'ctx>(
-    bin: &Binary<'ctx>,
-    func: HostFunctions,
-    name: &str,
-) -> IntValue<'ctx> {
+fn call_host_no_args<'ctx>(bin: &Binary<'ctx>, func: HostFunctions, name: &str) -> IntValue<'ctx> {
     let callee = bin.module.get_function(func.name()).unwrap();
     bin.builder
         .build_call(callee, &[], name)
