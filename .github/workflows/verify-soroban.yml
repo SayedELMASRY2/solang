@@ -1,0 +1,57 @@
+name: Verify Soroban PR
+
+on:
+  push:
+    branches:
+      - 'ci/*'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Format, Clippy & Soroban Tests
+    runs-on: ubuntu-latest
+    container: ghcr.io/hyperledger/solang-llvm:ci-7
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Rust 1.90.0
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.90.0
+          components: |
+            clippy
+            rustfmt
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - name: Run cargo fmt
+        run: cargo fmt --all -- --check
+
+      - name: Run cargo clippy (workspace lib + bins)
+        run: cargo clippy --workspace --lib --bins -- -D warnings
+
+      - name: Run cargo clippy (soroban tests)
+        run: cargo clippy -p solang --all-features --test soroban -- -D warnings
+
+      - name: Run cargo clippy (no wasm_opt)
+        run: cargo clippy --workspace --no-default-features --features language_server,llvm,soroban --bins -- -D warnings
+
+      - name: Run cargo clippy (no llvm)
+        run: cargo clippy --workspace --no-default-features --lib -- -D warnings
+
+      - name: Run cargo clippy (only soroban + llvm)
+        run: cargo clippy --workspace --no-default-features --features soroban,llvm --lib -- -D warnings
+
+      - name: Run Soroban test suite
+        run: cargo test --all-features --test soroban
+
+      - name: Run workspace unit tests
+        run: cargo test --all-features --workspace --lib --bins
